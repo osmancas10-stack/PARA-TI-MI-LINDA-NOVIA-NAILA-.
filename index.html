@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo de Girasol</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:black;
+}
+</style>
+
+</head>
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+
+// escena
+
+const scene = new THREE.Scene()
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+2000
+)
+
+camera.position.set(0,15,60)
+
+const renderer = new THREE.WebGLRenderer({antialias:true})
+renderer.setSize(window.innerWidth,window.innerHeight)
+
+document.body.appendChild(renderer.domElement)
+
+const controls = new THREE.OrbitControls(camera,renderer.domElement)
+controls.enableDamping = true
+
+
+// luces
+
+const light = new THREE.PointLight(0xffffff,2)
+light.position.set(20,20,20)
+scene.add(light)
+
+const ambient = new THREE.AmbientLight(0xffffff,1.3)
+scene.add(ambient)
+
+
+// ⭐ estrellas
+
+const starGeo = new THREE.BufferGeometry()
+const starVertices=[]
+
+for(let i=0;i<20000;i++){
+
+let x=(Math.random()-0.5)*2000
+let y=(Math.random()-0.5)*2000
+let z=(Math.random()-0.5)*2000
+
+starVertices.push(x,y,z)
+
+}
+
+starGeo.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(starVertices,3)
+)
+
+const starMat = new THREE.PointsMaterial({
+color:0xffffff,
+size:1
+})
+
+const stars = new THREE.Points(starGeo,starMat)
+scene.add(stars)
+
+
+// 🌻 CENTRO DEL GIRASOL
+
+const centerGeometry = new THREE.SphereGeometry(6,64,64)
+
+const centerMaterial = new THREE.MeshStandardMaterial({
+color:0x4b2e15
+})
+
+const center = new THREE.Mesh(centerGeometry,centerMaterial)
+
+scene.add(center)
+
+
+// 🌻 PETALOS
+
+const petalMaterial = new THREE.MeshStandardMaterial({
+color:0xffd54f
+})
+
+const petals = 80
+
+for(let i=0;i<petals;i++){
+
+const petalGeometry = new THREE.ConeGeometry(1.2,8,12)
+
+const petal = new THREE.Mesh(petalGeometry,petalMaterial)
+
+let angle = (i/petals)*Math.PI*2
+
+petal.position.x = Math.cos(angle)*11
+petal.position.z = Math.sin(angle)*11
+
+petal.rotation.y = angle
+petal.rotation.z = Math.PI/2
+
+scene.add(petal)
+
+}
+
+
+// 💬 FUNCION PARA CREAR TEXTO
+
+function createText(message,x,y,z){
+
+const canvas = document.createElement("canvas")
+const ctx = canvas.getContext("2d")
+
+canvas.width = 7000
+canvas.height = 1024
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.shadowColor = "yellow"
+ctx.shadowBlur = 35
+
+ctx.fillStyle = "white"
+ctx.textAlign = "center"
+ctx.font = "200px Arial"
+
+ctx.fillText(message, canvas.width/2, 550)
+
+const texture = new THREE.CanvasTexture(canvas)
+
+const material = new THREE.SpriteMaterial({
+map:texture,
+transparent:true
+})
+
+const sprite = new THREE.Sprite(material)
+
+// tamaño corregido
+sprite.scale.set(70,18,1)
+
+sprite.position.set(x,y,z)
+
+scene.add(sprite)
+
+}
+
+
+// 💬 FRASES DISPERSAS POR EL ESPACIO
+
+const frases = [
+
+"Te amo mi amorcito 💖💖",
+"Eres lo mejor del mundo bb 💝💗",
+"Eres increíble tanto en tkd como en mi vida💕💞",
+"Siempre brillas por k yo soy la oscuridad 💓💘",
+"Eres especial durante el dia y durante la noche tambien🥰😘",
+"Mi dia mi tarde mi noche mi TODO 💖",
+"Mi persona favorita de todo el fokin mundo💘💕",
+"Eres maravillosa y siempre lo seras😘😘",
+"Siempre estare contigo 💘💘",
+"Eres única y tambien la unica JAJAJA🥰",
+"Lo mejor de mi vida y de mi corazon y de mi ser y de mi alma y de mi universo 💖💖",
+"Brillas como estrella y yo soy el agujero negro🥰🥰",
+"Eres mi alegría, mi paz y mi corazon 💘💘",
+"Iluminas mi mundo tanto de dia como en la noche mas oscura 💖💖",
+"Me quitas el estres al estar en tus brazos bb 💞💞",
+"Eres mi universo 💖😘💘💗",
+"Siempre juntos sipi 💘💘",
+"Eres simplemente perfecta💕🥰",
+"Tu sonrisa brilla como ninguna💝💝",
+"Eres magia por k me haces sentir cosas k nadie mas 💖💓💓💞"
+
+]
+
+
+// distribuirlas en circulo grande
+
+for(let i=0;i<frases.length;i++){
+
+let angle = (i/frases.length)*Math.PI*2
+
+// MÁS SEPARADAS
+let radius = 95
+
+let x = Math.cos(angle)*radius
+let z = Math.sin(angle)*radius
+let y = (Math.random()*50)-25
+
+createText(frases[i],x,y,z)
+
+}
+
+
+
+// animacion
+
+function animate(){
+
+requestAnimationFrame(animate)
+
+center.rotation.y += 0.002
+stars.rotation.y += 0.0005
+
+controls.update()
+
+renderer.render(scene,camera)
+
+}
+
+animate()
+
+
+window.addEventListener("resize",()=>{
+
+camera.aspect = window.innerWidth/window.innerHeight
+camera.updateProjectionMatrix()
+renderer.setSize(window.innerWidth,window.innerHeight)
+
+})
+
+</script>
+
+</body>
+</html>
